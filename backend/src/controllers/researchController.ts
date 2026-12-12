@@ -56,7 +56,7 @@ export async function searchResearchHandler(
     ) {
       res.status(401).json({
         error:
-          'Gemini API key is missing, expired, or invalid. Open AI Studio Settings -> Secrets, set a valid GEMINI_API_KEY, and refresh the app.',
+          'Gemini API key is missing, expired, or invalid. Open AI Studio Settings -> Secrets, select a valid Gemini API key, and refresh the app.',
         code: 'GEMINI_KEY_INVALID',
       });
       return;

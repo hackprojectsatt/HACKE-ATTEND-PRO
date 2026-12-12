@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -10,9 +11,11 @@ interface FirebaseAppletConfig {
 }
 
 function loadFirebaseAppletConfig(): FirebaseAppletConfig {
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
     path.resolve(process.cwd(), 'firebase-applet-config.json'),
     path.resolve(process.cwd(), '..', 'firebase-applet-config.json'),
+    path.resolve(currentDir, '../../../firebase-applet-config.json'),
   ];
   for (const filePath of candidates) {
     if (fs.existsSync(filePath)) {
@@ -29,6 +32,13 @@ function loadFirebaseAppletConfig(): FirebaseAppletConfig {
 
 const appletConfig = loadFirebaseAppletConfig();
 
+const vercelOrigins = [
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : '',
+].filter(Boolean);
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT || 3000),
@@ -44,10 +54,15 @@ export const env = {
       ? appletConfig.projectId
       : ''),
   appUrl: process.env.APP_URL || '',
-  allowedOrigins: (process.env.CORS_ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean),
+  allowedOrigins: Array.from(
+    new Set([
+      ...(process.env.CORS_ALLOWED_ORIGINS || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      ...vercelOrigins,
+    ])
+  ),
   adminEmails: Array.from(
     new Set([
       'hack.projects.att@gmail.com',

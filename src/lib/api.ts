@@ -7,6 +7,12 @@ import type {
   StudentProfile,
 } from '../types/index.ts';
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 async function getAuthHeaders(): Promise<Record<string, string>> {
   const user = auth.currentUser;
   if (!user) {
@@ -21,7 +27,7 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
 
 async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const headers = await getAuthHeaders();
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
@@ -46,7 +52,7 @@ async function apiPost<T>(path: string, body: unknown): Promise<T> {
 
 async function apiGet<T>(path: string, requireAuthHeader = false): Promise<T> {
   const headers = requireAuthHeader ? await getAuthHeaders() : {};
-  const res = await fetch(path, { headers });
+  const res = await fetch(apiUrl(path), { headers });
   const payload = (await res.json().catch(() => ({}))) as { error?: string } & T;
   if (!res.ok) {
     throw new Error(payload.error || `Request failed with status ${res.status}`);

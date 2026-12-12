@@ -87,6 +87,7 @@ SCALE MAP has a full Node.js + Express + TypeScript backend in two coordinated p
 - **Fix 1 — Roadmap Creation Permissions (`ProfileAnalysisPage.tsx`)**: Split roadmap creation and milestone batch-writes into sequential steps (`setDoc` parent roadmap first, then `writeBatch` milestones) so `exists(parentRoadmap)` in `firestore.rules` evaluates to `true`.
 - **Fix 2 — Gemini Latency & Error Handling (`geminiService.ts`, `aiController.ts`, `researchController.ts`)**: Switched text/JSON roadmap generation to `gemini-3.5-flash-lite` with transient retry logic (reducing response time from ~45–90s to ~10–15s) and added clear HTTP `401` / `403` / `429` error handling.
 - **Fix 3 — Stitch UI Upgrade & Repo Documentation (`index.css`, `AppShell.tsx`, `LandingPage.tsx`, `DashboardPage.tsx`, `ProfileAnalysisPage.tsx`)**: Added Stitch-inspired surface tokens, subtle radial backdrop hierarchy, 5-stage Life Map visual progression card, crisp hairline dividers, progress bars, loading/retry states, updated `.gitignore`, and created `PROJECT_LOGS.md`.
+- **Fix 4 — Vercel Serverless & GitHub Deployment Support (`/api/index.ts`, `/vercel.json`, `backend/src/config/env.ts`, `src/lib/api.ts`)**: Added Vercel Serverless Express entrypoint (`/api/index.ts`), SPA & `/api/*` rewrites (`vercel.json` with `maxDuration: 60` and `firebase-applet-config.json` bundled), and automatic Vercel preview/production CORS support.
 
 ---
 
@@ -101,9 +102,25 @@ This AI Studio environment is not directly logged into your GitHub account (`git
    # Inside your downloaded project folder:
    git init
    git add .
-   git commit -m "Add complete SCALE MAP full-stack frontend, Express backend, and Firebase config"
+   git commit -m "Add complete SCALE MAP full-stack frontend, Express backend, and Vercel config"
    git branch -M main
    git remote add origin https://github.com/<YOUR_USERNAME>/<YOUR_REPO>.git
    git push -u origin main --force
    ```
-   > Ensure `.env` is never committed (`.gitignore` already excludes `.env*` while keeping `.env.example`).
+   > **Security Rule:** NEVER commit `.env` or real secret API keys to GitHub (`.gitignore` already excludes `.env*` while keeping `.env.example`). Keep `firebase-applet-config.json` (non-secret public Firebase web config) in the repo.
+
+---
+
+## 6. Vercel Deployment Checklist (GitHub → Vercel)
+
+Once pushed to GitHub and connected to Vercel:
+
+1. **Add Environment Variables in Vercel** (**Project Settings → Environment Variables**):
+   - `GEMINI_API_KEY` — Your Gemini API key from Google AI Studio
+   - `VITE_GOOGLE_MAPS_API_KEY` — Browser key for Google Maps JS API
+   - `GOOGLE_MAPS_SERVER_API_KEY` — Server key for Google Places API (New)
+   - `FIREBASE_PROJECT_ID` — `gen-lang-client-0072254736`
+   - `ADMIN_EMAILS` — `hack.projects.att@gmail.com`
+2. **Authorize Your Vercel Domain in Firebase**:
+   - Open **Firebase Console → Authentication → Settings → Authorized domains** and add your `*.vercel.app` domain so Google Sign-In works on Vercel.
+3. **Redeploy** in Vercel after saving Environment Variables so `VITE_*` browser variables and serverless secrets take effect.

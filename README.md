@@ -85,4 +85,8 @@ NODE_ENV=production npm start
 
 ## Deployment
 
-See [`CLOUD_RUN_DEPLOYMENT.md`](./CLOUD_RUN_DEPLOYMENT.md) for instructions on deploying the `/backend` API to Google Cloud Run and connecting Secret Manager.
+- **Vercel (Full-Stack via GitHub Integration)**:
+  - `vercel.json` and `api/index.ts` route all `/api/*` endpoints through Vercel Serverless Functions (`maxDuration: 60`) while serving the Vite SPA from `dist/`.
+  - **Never commit secret API keys to GitHub.** Add `GEMINI_API_KEY`, `VITE_GOOGLE_MAPS_API_KEY`, `GOOGLE_MAPS_SERVER_API_KEY`, `FIREBASE_PROJECT_ID` (`gen-lang-client-0072254736`), and `ADMIN_EMAILS` inside **Vercel -> Project Settings -> Environment Variables**, then redeploy.
+  - Add your `*.vercel.app` domain under **Firebase Console -> Authentication -> Settings -> Authorized domains** so Google Sign-In works on your live URL.
+- **Google Cloud Run**: See [`CLOUD_RUN_DEPLOYMENT.md`](./CLOUD_RUN_DEPLOYMENT.md) for instructions on deploying `/backend` to Google Cloud Run and connecting Secret Manager.
